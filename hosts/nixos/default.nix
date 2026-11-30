@@ -37,7 +37,16 @@ in
   networking = {
     hostName = "box";
     networkmanager.enable = true;
-    firewall.allowedTCPPorts = [ 22 ];
+    firewall = {
+      allowedTCPPorts = [
+        22
+        # HomeKit bridge of Home Assistant (box-infra), which runs on the host network
+        # so that Apple devices and home hubs on the LAN can find and reach it
+        21064
+      ];
+      # mDNS, which HomeKit uses to discover the bridge
+      allowedUDPPorts = [ 5353 ];
+    };
   };
 
   services.tailscale.extraSetFlags = [ "--accept-dns=true" ];
