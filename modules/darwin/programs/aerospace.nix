@@ -72,10 +72,7 @@
           run = "layout floating";
         }) floaters;
 
-        enable-tabs-for-apps = lib.optional config.programs.ghostty.enable "com.mitchellh.ghostty" ++ [
-          "dev.zed.Zed-Preview"
-          "dev.zed.Zed"
-        ];
+        enable-tabs-for-apps = lib.optional config.programs.ghostty.enable "com.mitchellh.ghostty";
 
         key-mapping.preset = "qwerty";
 
@@ -127,7 +124,6 @@
                 "exec-and-forget open -a ${pkgs.ghostty-bin}/Applications/Ghostty.app"
               else
                 "exec-and-forget open -a \"/Applications/Rex Beta.app\"";
-            alt-z = "exec-and-forget open -a \"${pkgs.zed-editor-preview-bin}/Applications/Zed Preview.app\"";
 
             alt-shift-semicolon = "mode service";
           };

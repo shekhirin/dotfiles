@@ -31,15 +31,6 @@
       flake = false;
     };
 
-    # Zed Editor preview builds
-    zed-editor-flake = {
-      url = "github:shekhirin/zed-editor-flake";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flake-parts.follows = "flake-parts";
-      };
-    };
-
     # AeroSpace custom fork with tabs support
     aerospace-flake = {
       url = "github:shekhirin/AeroSpace/release";
@@ -74,6 +65,12 @@
       inputs.flake-parts.follows = "flake-parts";
     };
 
+    # Tempo's rust-glancer fork with native proc-macro expansion
+    rust-glancer-src = {
+      url = "git+ssh://git@github.com/tempoxyz/rust-glancer?ref=alexey/native-attr-macros";
+      flake = false;
+    };
+
     boxctl-src = {
       url = "git+ssh://git@github.com/tempoxyz/boxctl";
       flake = false;
@@ -101,7 +98,6 @@
       home-manager,
       sops-nix,
       dock-module,
-      zed-editor-flake,
       aerospace-flake,
       llm-agents,
       ...
@@ -112,7 +108,6 @@
         system = "aarch64-darwin";
         overlays = [
           (final: prev: {
-            inherit (zed-editor-flake.packages.aarch64-darwin) zed-editor-preview-bin;
             inherit (aerospace-flake.packages.aarch64-darwin) aerospace;
           })
         ];

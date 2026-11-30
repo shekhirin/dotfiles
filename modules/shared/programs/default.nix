@@ -9,7 +9,7 @@ _:
     ./jujutsu.nix
     ./fish.nix
     ./starship.nix
-    ./vim.nix
+    ./neovim
     ./zoxide.nix
   ];
 }

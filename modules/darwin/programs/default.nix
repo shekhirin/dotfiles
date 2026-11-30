@@ -6,6 +6,5 @@ _:
     ./ghostty.nix
     ./rex.nix
     ./fish.nix
-    ./zed-editor.nix
   ];
 }

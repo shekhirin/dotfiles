@@ -16,10 +16,10 @@
         # apps: "<app>:<workspace>", monitors: "<monitor>|<workspaces>"
         switch "$variant"
             case 1
-                set apps Helium:1 Ghostty:2 "Zed Preview:2" Spotify:3 Slack:10 Telegram:10
+                set apps Helium:1 Ghostty:2 Spotify:3 Slack:10 Telegram:10
                 set monitors "$external|1 2 3 4 5 6 7 8 9" "$builtin|10"
             case 2
-                set apps Helium:1 Ghostty:2 "Zed Preview:2" Slack:3 Telegram:3 Spotify:4
+                set apps Helium:1 Ghostty:2 Slack:3 Telegram:3 Spotify:4
                 set monitors "$builtin|1 2 3 4 5 6 7 8 9 10"
             case '*'
                 echo "Invalid variant. Use 1-2." >&2

@@ -86,7 +86,6 @@ in
       { path = "/Applications/Spotify.app"; }
       { path = "/Applications/Linear.app"; }
       { path = "/Applications/Rex.app"; }
-      { path = "${pkgs.zed-editor-preview-bin}/Applications/Zed Preview.app"; }
       { path = "/Applications/Anki.app"; }
       { path = "/System/Applications/System Settings.app"; }
     ];
