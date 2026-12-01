@@ -76,7 +76,7 @@ in
     enable = true;
     username = user;
     entries = [
-      { path = "/Applications/Helium.app"; }
+      { path = "/Applications/Google Chrome.app"; }
       { path = "/System/Applications/Mail.app"; }
       { path = "/System/Applications/Calendar.app"; }
       { path = "/System/Applications/Messages.app"; }
