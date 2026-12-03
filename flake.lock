@@ -322,11 +322,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796054006,
-        "narHash": "sha256-qP9n7iaUeKmGDrnw0uaNx8GqEmubn+MC8dtwt68xsyk=",
+        "lastModified": 1796239871,
+        "narHash": "sha256-//gOvJ9Nnyl4xxAsPbVBwNGFBIXiSP521GN7HQf/16M=",
         "ref": "refs/heads/main",
-        "rev": "4a0ed6164376866506407c39ba10435a8540f7f9",
-        "revCount": 159,
+        "rev": "fb2eaaaf986aa01bc6350502f9dd42f50e0259c6",
+        "revCount": 164,
         "type": "git",
         "url": "ssh://git@github.com/tempoxyz/pyrex"
       },
