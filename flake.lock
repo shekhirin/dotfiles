@@ -367,26 +367,8 @@
         "nixpkgs": "nixpkgs_2",
         "pyrex": "pyrex",
         "rex": "rex",
-        "rust-glancer-src": "rust-glancer-src",
         "sops-nix": "sops-nix",
         "sudo-faceid": "sudo-faceid"
-      }
-    },
-    "rust-glancer-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796067989,
-        "narHash": "sha256-XjwGH2co7/or1HzlBaY/+8hVElw4A7zciF3HoklKblk=",
-        "ref": "alexey/native-attr-macros",
-        "rev": "93d97fe0cdd8ccb18a4caf2d76c9fdfa3bbe8bf7",
-        "revCount": 566,
-        "type": "git",
-        "url": "ssh://git@github.com/tempoxyz/rust-glancer"
-      },
-      "original": {
-        "ref": "alexey/native-attr-macros",
-        "type": "git",
-        "url": "ssh://git@github.com/tempoxyz/rust-glancer"
       }
     },
     "sops-nix": {

@@ -65,12 +65,6 @@
       inputs.flake-parts.follows = "flake-parts";
     };
 
-    # Tempo's rust-glancer fork with native proc-macro expansion
-    rust-glancer-src = {
-      url = "git+ssh://git@github.com/tempoxyz/rust-glancer?ref=alexey/native-attr-macros";
-      flake = false;
-    };
-
     boxctl-src = {
       url = "git+ssh://git@github.com/tempoxyz/boxctl";
       flake = false;

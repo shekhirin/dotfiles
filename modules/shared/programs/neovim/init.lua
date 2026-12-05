@@ -42,14 +42,8 @@ local fzf = require("fzf-lua")
 fzf.setup({ "default-title" })
 
 ---------------------------------------------------------------------------------------------------
--- Rust: rust-glancer by default, rust-analyzer on demand (:RustLsp analyzer|glancer).
+-- LSP
 ---------------------------------------------------------------------------------------------------
-
-vim.lsp.config("rust_glancer", {
-  cmd = { vim.g.rust_glancer_bin or "rust-glancer", "lsp" },
-  filetypes = { "rust" },
-  root_markers = { "Cargo.lock", "Cargo.toml", ".git" },
-})
 
 vim.lsp.config("rust_analyzer", {
   cmd = { vim.g.rust_analyzer_bin or "rust-analyzer" },
@@ -63,44 +57,7 @@ vim.lsp.config("rust_analyzer", {
   },
 })
 
-local rust_servers = { glancer = "rust_glancer", analyzer = "rust_analyzer" }
-local active_rust = "glancer"
-
-local function use_rust_server(name)
-  for key, server in pairs(rust_servers) do
-    local enabled = key == name
-    vim.lsp.enable(server, enabled)
-    if not enabled then
-      for _, client in ipairs(vim.lsp.get_clients({ name = server })) do
-        client:stop()
-      end
-    end
-  end
-  active_rust = name
-  -- Re-attach open Rust buffers to the selected server.
-  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-    if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype == "rust" then
-      vim.api.nvim_exec_autocmds("FileType", { buffer = buf })
-    end
-  end
-end
-
-vim.api.nvim_create_user_command("RustLsp", function(cmd)
-  local name = cmd.args ~= "" and cmd.args or (active_rust == "glancer" and "analyzer" or "glancer")
-  if not rust_servers[name] then
-    vim.notify("RustLsp: expected glancer or analyzer", vim.log.levels.ERROR)
-    return
-  end
-  use_rust_server(name)
-  vim.notify("Rust LSP: " .. name)
-end, {
-  nargs = "?",
-  complete = function()
-    return { "glancer", "analyzer" }
-  end,
-})
-
-vim.lsp.enable({ "rust_glancer", "nixd" })
+vim.lsp.enable({ "rust_analyzer", "nixd" })
 
 ---------------------------------------------------------------------------------------------------
 -- Navigation
