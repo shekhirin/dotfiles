@@ -18,6 +18,7 @@ in
     ../../modules/nixos/packages.nix
     ../../modules/nixos/sops.nix
     ../../modules/nixos/virtualisation.nix
+    ../../modules/nixos/camera.nix
   ];
 
   # iets in front of Nix: nix, nix-build, nix-shell, ... go through iets and
