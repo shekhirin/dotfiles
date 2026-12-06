@@ -9,7 +9,7 @@ buildGo126Module {
   version = "0-unstable-${builtins.substring 0 7 src.rev}";
 
   inherit src;
-  vendorHash = "sha256-DNGFgTNl8ZSj3fGbm1jyDhtFsBg8Wa+hkf2me67UY34=";
+  vendorHash = "sha256-CU+zJEOXymecM0xYAHMNhnyl4JfQ9n0V6vpQ0Hmi3+g=";
   subPackages = [ "cmd/boxctl" ];
   ldflags = [
     "-s"
