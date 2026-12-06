@@ -86,7 +86,7 @@ in
       { path = "/Applications/Spotify.app"; }
       { path = "/Applications/Linear.app"; }
       { path = "/Applications/Rex.app"; }
-      { path = "/Applications/Anki.app"; }
+      { path = "/Applications/Mata.app"; }
       { path = "/System/Applications/System Settings.app"; }
     ];
   };
