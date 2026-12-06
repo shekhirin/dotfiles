@@ -81,10 +81,8 @@ in
       { path = "/System/Applications/Calendar.app"; }
       { path = "/System/Applications/Messages.app"; }
       { path = "/Applications/Signal.app"; }
-      { path = "/Applications/Slack.app"; }
       { path = "/Applications/Telegram.app"; }
       { path = "/Applications/Spotify.app"; }
-      { path = "/Applications/Linear.app"; }
       { path = "/Applications/Rex.app"; }
       { path = "/Applications/Mata.app"; }
       { path = "/System/Applications/System Settings.app"; }
