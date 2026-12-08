@@ -32,15 +32,39 @@
           solidity
           go
           typescript
+          tsx
+          javascript
           python
+          proto
+          sql
+          diff
+          vimdoc
         ]
       ))
+      # Code reading
+      nvim-treesitter-context
+      nvim-treesitter-textobjects
+      aerial-nvim
+      dropbar-nvim
+      flash-nvim
+      oil-nvim
+      which-key-nvim
+      mini-icons
+      # GitHub PR review
+      octo-nvim
     ];
 
-    extraPackages = [
-      pkgs.fzf
-      pkgs.ripgrep
-      pkgs.fd
+    extraPackages = with pkgs; [
+      fzf
+      ripgrep
+      fd
+      # Language servers for browsing non-Rust code; nixd comes from shared packages.
+      gopls
+      vtsls
+      basedpyright
+      lua-language-server
+      taplo
+      bash-language-server
     ];
 
     # Absolute server path: rustup's proxies shadow PATH and may lack rust-analyzer.
