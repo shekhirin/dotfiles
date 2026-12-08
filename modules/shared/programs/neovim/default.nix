@@ -20,6 +20,7 @@
       (nvim-treesitter.withPlugins (
         p: with p; [
           rust
+          ron
           toml
           nix
           lua
@@ -50,6 +51,9 @@
       oil-nvim
       which-key-nvim
       mini-icons
+      # Rust: rust-analyzer extensions (macro expansion, runnables, docs.rs, error index) and Cargo.toml
+      rustaceanvim
+      crates-nvim
       # GitHub PR review
       octo-nvim
     ];

@@ -1,4 +1,4 @@
--- Terminal-first code reading: LSP navigation, pickers and PR diffs. Editing stays minimal.
+-- Terminal-first Rust code reading: LSP navigation, pickers and PR diffs. Editing stays minimal.
 
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
@@ -56,6 +56,8 @@ require("diffview").setup({ enhanced_diff_hl = true })
 
 local fzf = require("fzf-lua")
 fzf.setup({ "default-title" })
+-- Every vim.ui.select (runnables, testables, code action groups) goes through fzf.
+fzf.register_ui_select()
 
 -- Sticky header with the enclosing function/impl/module while scrolling through long bodies.
 require("treesitter-context").setup({ max_lines = 4, multiline_threshold = 1, trim_scope = "inner" })
@@ -80,23 +82,48 @@ require("octo").setup({ picker = "fzf-lua", enable_builtin = true })
 -- LSP
 ---------------------------------------------------------------------------------------------------
 
-vim.lsp.config("rust_analyzer", {
-  cmd = { vim.g.rust_analyzer_bin or "rust-analyzer" },
-  settings = {
-    ["rust-analyzer"] = {
-      cargo = { targetDir = true, features = "all" },
-      check = { command = "clippy", extraArgs = { "--no-deps" }, features = "all" },
-      rustfmt = { extraArgs = { "+nightly" } },
-      workspace = { symbol = { search = { kind = "all_symbols" } } },
+-- rust-analyzer runs through rustaceanvim, which adds its extensions on top of the plain client.
+vim.g.rustaceanvim = {
+  tools = { code_actions = { ui_select_fallback = true } },
+  server = {
+    cmd = { vim.g.rust_analyzer_bin or "rust-analyzer" },
+    default_settings = {
+      ["rust-analyzer"] = {
+        cargo = { targetDir = true, features = "all" },
+        check = { command = "clippy", extraArgs = { "--no-deps" }, features = "all" },
+        rustfmt = { extraArgs = { "+nightly" } },
+        workspace = { symbol = { search = { kind = "all_symbols" } } },
+        -- Reference and implementation counts above items; run/debug lenses stay off.
+        lens = {
+          enable = true,
+          run = { enable = false },
+          debug = { enable = false },
+          implementations = { enable = true },
+          references = {
+            adt = { enable = true },
+            enumVariant = { enable = true },
+            method = { enable = true },
+            trait = { enable = true },
+          },
+        },
+        inlayHints = {
+          closureReturnTypeHints = { enable = "with_block" },
+          lifetimeElisionHints = { enable = "skip_trivial", useParameterNames = true },
+        },
+        hover = { actions = { references = { enable = true } } },
+      },
     },
   },
-})
+}
+
+-- Cargo.toml: versions, features and docs through an in-process LSP (hover, code actions).
+require("crates").setup({ lsp = { enabled = true, actions = true, hover = true, completion = true } })
 
 vim.lsp.config("lua_ls", {
   settings = { Lua = { workspace = { library = vim.api.nvim_get_runtime_file("lua", true) } } },
 })
 
-vim.lsp.enable({ "rust_analyzer", "nixd", "gopls", "vtsls", "basedpyright", "lua_ls", "taplo", "bashls" })
+vim.lsp.enable({ "nixd", "gopls", "vtsls", "basedpyright", "lua_ls", "taplo", "bashls" })
 
 ---------------------------------------------------------------------------------------------------
 -- Navigation
@@ -123,8 +150,33 @@ vim.api.nvim_create_autocmd("LspAttach", {
     buf_map("<leader>co", fzf.lsp_outgoing_calls, "Outgoing calls")
     buf_map("<leader>cf", fzf.lsp_finder, "All LSP locations")
 
-    -- Highlight other uses of the symbol under the cursor.
     local client = vim.lsp.get_client_by_id(args.data.client_id)
+    if client and client.name == "rust-analyzer" then
+      vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
+      vim.lsp.codelens.enable(true, { bufnr = args.buf })
+      local rust = function(lhs, cmd, desc)
+        buf_map(lhs, "<cmd>RustLsp " .. cmd .. "<cr>", desc)
+      end
+      rust("K", "hover actions", "Hover with actions")
+      rust("<leader>a", "codeAction", "Code actions (grouped)")
+      rust("<leader>rm", "expandMacro", "Expand macro")
+      rust("<leader>rp", "parentModule", "Parent module")
+      rust("<leader>rc", "openCargo", "Open Cargo.toml")
+      rust("<leader>rd", "openDocs", "Open docs.rs")
+      rust("<leader>re", "explainError current", "Explain error")
+      rust("<leader>rD", "renderDiagnostic current", "Render diagnostic as cargo does")
+      rust("<leader>rr", "runnables", "Runnables")
+      rust("<leader>rR", "run", "Run target under cursor")
+      rust("<leader>rt", "testables", "Tests")
+      rust("<leader>rT", "relatedTests", "Tests for symbol")
+      rust("<leader>rs", "workspaceSymbol onlyTypes", "Workspace types")
+      buf_map("<leader>rS", "<cmd>RustLsp! workspaceSymbol allSymbols<cr>", "Symbols incl. dependencies")
+      rust("<leader>rf", "flyCheck", "Run cargo check")
+      rust("<leader>rh", "view hir", "View HIR")
+      rust("<leader>rM", "view mir", "View MIR")
+    end
+
+    -- Highlight other uses of the symbol under the cursor.
     if client and client:supports_method("textDocument/documentHighlight") then
       local group = vim.api.nvim_create_augroup("lsp_highlight_" .. args.buf, { clear = true })
       vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
@@ -154,7 +206,7 @@ map("<leader>o", "<cmd>AerialToggle<cr>", "Symbol outline")
 map("<leader>O", "<cmd>AerialNavToggle<cr>", "Symbol navigator")
 map("<leader>;", function() require("dropbar.api").pick() end, "Pick breadcrumb")
 map("<leader>j", fzf.jumps, "Jumplist")
-map("<leader>r", fzf.oldfiles, "Recent files")
+map("<leader>R", fzf.oldfiles, "Recent files")
 map("-", "<cmd>Oil<cr>", "Parent directory")
 map("[x", function() require("treesitter-context").go_to_context(vim.v.count1) end, "Jump to context")
 vim.keymap.set({ "n", "x", "o" }, "s", function() require("flash").jump() end, { desc = "Flash jump" })
