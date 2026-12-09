@@ -1,9 +1,13 @@
 {
   lib,
   pkgs,
+  inputs,
   ...
 }:
 
+let
+  rust-glancer = pkgs.callPackage ../../rust-glancer.nix { src = inputs.rust-glancer-src; };
+in
 {
   programs.neovim = {
     enable = true;
@@ -51,8 +55,7 @@
       oil-nvim
       which-key-nvim
       mini-icons
-      # Rust: rust-analyzer extensions (macro expansion, runnables, docs.rs, error index) and Cargo.toml
-      rustaceanvim
+      # Cargo.toml: crate versions, features and docs
       crates-nvim
       # GitHub PR review
       octo-nvim
@@ -62,6 +65,7 @@
       fzf
       ripgrep
       fd
+      rust-glancer
       # Language servers for browsing non-Rust code; nixd comes from shared packages.
       gopls
       vtsls
@@ -71,9 +75,9 @@
       bash-language-server
     ];
 
-    # Absolute server path: rustup's proxies shadow PATH and may lack rust-analyzer.
+    # Absolute server path, so nothing earlier on PATH shadows it.
     initLua = ''
-      vim.g.rust_analyzer_bin = "${lib.getExe pkgs.rust-analyzer}"
+      vim.g.rust_glancer_bin = "${lib.getExe rust-glancer}"
     ''
     + builtins.readFile ./init.lua;
   };
