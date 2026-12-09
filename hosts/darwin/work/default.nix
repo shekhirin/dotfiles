@@ -40,7 +40,11 @@ in
         ${tailscalePackage}/Applications/Tailscale.app/ /Applications/Tailscale.app
     '';
     defaults = {
-      NSGlobalDomain.ApplePressAndHoldEnabled = false;
+      NSGlobalDomain = {
+        ApplePressAndHoldEnabled = false;
+        KeyRepeat = 2; # delay between repeats, in 15 ms units → 30 ms
+        InitialKeyRepeat = 15; # delay before repeating starts → 225 ms
+      };
       screencapture.location = "~/Pictures/Screenshots";
       dock.autohide = true;
     };
