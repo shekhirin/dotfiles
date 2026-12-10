@@ -92,9 +92,7 @@ in
     entries = [
       { path = "/Applications/Google Chrome.app"; }
       { path = "/Applications/Notion Calendar.app"; }
-      { path = "/Applications/Signal.app"; }
       { path = "/Applications/Slack.app"; }
-      { path = "/Applications/Telegram.app"; }
       { path = "/Applications/Spotify.app"; }
       { path = "/Applications/Linear.app"; }
       { path = "/Applications/Pyramid.app"; }
