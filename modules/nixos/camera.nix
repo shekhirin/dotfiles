@@ -16,21 +16,34 @@ in
     linkConfig.Name = iface;
   };
 
-  # A static address rather than NetworkManager's "shared" mode: that mode adds its own
-  # nftables rules rejecting every connection forwarded into the interface, which
-  # would keep the tailnet from reaching the camera.
-  networking.networkmanager.ensureProfiles.profiles.camera = {
-    connection = {
-      id = "camera";
-      type = "ethernet";
-      interface-name = iface;
+  networking = {
+    # A static address rather than NetworkManager's "shared" mode: that mode adds its own
+    # nftables rules rejecting every connection forwarded into the interface, which
+    # would keep the tailnet from reaching the camera.
+    networkmanager.ensureProfiles.profiles.camera = {
+      connection = {
+        id = "camera";
+        type = "ethernet";
+        interface-name = iface;
+      };
+      # Not 10.42.0.0/24, which k3s uses.
+      ipv4 = {
+        method = "manual";
+        address1 = "${gateway}/24";
+      };
+      ipv6.method = "disabled";
     };
-    # Not 10.42.0.0/24, which k3s uses.
-    ipv4 = {
-      method = "manual";
-      address1 = "${gateway}/24";
+
+    # DHCP only. The rest of box stays closed to the camera; replies to connections
+    # box opens to it pass as established traffic.
+    firewall.interfaces.${iface}.allowedUDPPorts = [ 67 ];
+
+    # The camera's own traffic to the LAN and internet.
+    nat = {
+      enable = true;
+      internalInterfaces = [ iface ];
+      externalInterface = "enp11s0";
     };
-    ipv6.method = "disabled";
   };
 
   services.dnsmasq = {
@@ -50,17 +63,6 @@ in
         "option:dns-server,192.168.1.1"
       ];
     };
-  };
-
-  # DHCP only. The rest of box stays closed to the camera; replies to connections
-  # box opens to it pass as established traffic.
-  networking.firewall.interfaces.${iface}.allowedUDPPorts = [ 67 ];
-
-  # The camera's own traffic to the LAN and internet.
-  networking.nat = {
-    enable = true;
-    internalInterfaces = [ iface ];
-    externalInterface = "enp11s0";
   };
 
   # Reach the camera from the tailnet. Tailscale rewrites the source of forwarded
