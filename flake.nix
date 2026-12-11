@@ -65,6 +65,12 @@
       inputs.flake-parts.follows = "flake-parts";
     };
 
+    # Rust language server for reading code; tracks upstream main
+    rust-glancer-src = {
+      url = "github:rust-glancer/rust-glancer";
+      flake = false;
+    };
+
     boxctl-src = {
       url = "git+ssh://git@github.com/tempoxyz/boxctl";
       flake = false;

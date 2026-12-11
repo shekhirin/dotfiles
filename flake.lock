@@ -361,8 +361,25 @@
         "nixpkgs": "nixpkgs_2",
         "pyrex": "pyrex",
         "rex": "rex",
+        "rust-glancer-src": "rust-glancer-src",
         "sops-nix": "sops-nix",
         "sudo-faceid": "sudo-faceid"
+      }
+    },
+    "rust-glancer-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796364104,
+        "narHash": "sha256-DJMxxPmVKxRSvAn4n4FlvFIQpUsdDy41ShpQJVIMASA=",
+        "owner": "rust-glancer",
+        "repo": "rust-glancer",
+        "rev": "7994b0c708998f740708e8151e1bd517e9abac7e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rust-glancer",
+        "repo": "rust-glancer",
+        "type": "github"
       }
     },
     "sops-nix": {
