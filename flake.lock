@@ -185,11 +185,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1796853652,
-        "narHash": "sha256-iMJKbyPF03DAGEa2XjKEcKIcf78ra2oQtdpSZrAEUBk=",
+        "lastModified": 1797154913,
+        "narHash": "sha256-jZTCEJ95By5jlo7V/KniFRwbPWWWiRlZiwLrktSyF1Y=",
         "owner": "numtide",
         "repo": "iets",
-        "rev": "1e5aae36bbc046f0d4086df95aea6ef60da50c3a",
+        "rev": "11f1ca5bf88711df2a1ad1ec75798d5ea827ab97",
         "type": "github"
       },
       "original": {
@@ -228,11 +228,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797174126,
-        "narHash": "sha256-x/0fCe6yX89/DLWkxPRWnc5gCtQB30NoJS96WnMmfkQ=",
+        "lastModified": 1797205537,
+        "narHash": "sha256-bn80yQ8xM8Qf5Lwc/g8ismyP9Hzzef5faeTkJdc3avo=",
         "owner": "nanocodexyz",
         "repo": "nanocode",
-        "rev": "ddae0ac8770c0734d9a5f892853ef586c0bc47f7",
+        "rev": "7cf552eee843cf9b06a1258b0f3ab511665b9c13",
         "type": "github"
       },
       "original": {
@@ -372,11 +372,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796436265,
-        "narHash": "sha256-FvrkC+tXHYwaAMUzBfKDwbQIvxBHfwhRmUEOt8Tr8gc=",
+        "lastModified": 1796704025,
+        "narHash": "sha256-aE8NIdGrZ/b9c6htSyYU7kl9tEXyLayCduCYMewX1Yw=",
         "owner": "Mic92",
         "repo": "sops-nix",
-        "rev": "c60841d57ffe90c58b845298e873b63cca15afdd",
+        "rev": "031cadb3ecf121a36c6808fd920bc7475e4215e7",
         "type": "github"
       },
       "original": {
