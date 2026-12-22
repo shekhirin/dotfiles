@@ -2,7 +2,7 @@
 
 ## Version Control
 
-Use `jj` (Jujutsu) instead of `git` for all VCS operations (commit, status, diff, etc.).
+Use `jj` (Jujutsu) only if the worktree has a jj repo; otherwise use `git`.
 
 Push directly to `main`. Do not open pull requests or push feature branches.
 
