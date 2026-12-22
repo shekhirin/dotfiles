@@ -14,6 +14,7 @@ in
     ../../../modules/shared
     ../../../modules/darwin/determinate-nix.nix
     ../../../modules/darwin/fonts.nix
+    ../../../modules/darwin/github-runner.nix
   ];
 
   _module.args = { inherit user; };
@@ -116,6 +117,7 @@ in
         ../../../modules/shared/home.nix
         # Darwin-specific configuration
         ../../../modules/darwin
+        ../../../modules/darwin/amp-runner.nix
       ];
     };
   };
