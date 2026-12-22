@@ -20,7 +20,7 @@ in
         "${amp}/bin/amp"
         "--no-tui"
         "--runner-id"
-        "macbook"
+        "mac"
         "--discover-dirs"
       ];
       WorkingDirectory = "${home}/projects";
