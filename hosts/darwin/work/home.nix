@@ -22,6 +22,7 @@ in
     '';
 
     packages = [
+      (pkgs.callPackage ../../../modules/darwin/boxctl.nix { src = inputs.boxctl-src; })
       pyrex
       terminal-browser
     ];

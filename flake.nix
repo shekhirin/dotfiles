@@ -97,6 +97,28 @@
       ...
     }:
     let
+      # Give each host the same inputs that `just update` refreshes for it.
+      sharedInputs = {
+        inherit (inputs)
+          nixpkgs
+          home-manager
+          iets
+          llm-agents
+          nanocode
+          ;
+      };
+      darwinInputs = sharedInputs // {
+        inherit (inputs) nix-darwin dock-module aerospace-flake;
+      };
+      ascInputs = { inherit (inputs) asc flake-parts; };
+      hostInputs = {
+        personal = darwinInputs // ascInputs // { inherit (inputs) sudo-faceid; };
+        work = darwinInputs // {
+          inherit (inputs) boxctl-src pyrex;
+        };
+        box = sharedInputs // ascInputs // { inherit (inputs) sops-nix rex; };
+      };
+
       # System-specific package sets
       darwinPkgs = import nixpkgs {
         system = "aarch64-darwin";
@@ -114,11 +136,16 @@
       };
     in
     {
+      updateInputs = builtins.mapAttrs (_: builtins.attrNames) hostInputs;
+
       # macOS configuration (personal)
       darwinConfigurations.personal = nix-darwin.lib.darwinSystem {
         system = "aarch64-darwin";
         pkgs = darwinPkgs;
-        specialArgs = { inherit inputs dock-module llm-agents; };
+        specialArgs = {
+          inputs = hostInputs.personal;
+          inherit dock-module llm-agents;
+        };
 
         modules = [
           ./hosts/darwin/personal/default.nix
@@ -143,7 +170,10 @@
       darwinConfigurations.work = nix-darwin.lib.darwinSystem {
         system = "aarch64-darwin";
         pkgs = darwinPkgs;
-        specialArgs = { inherit inputs dock-module llm-agents; };
+        specialArgs = {
+          inputs = hostInputs.work;
+          inherit dock-module llm-agents;
+        };
 
         modules = [
           ./hosts/darwin/work/default.nix
@@ -165,14 +195,14 @@
       nixosConfigurations.box = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         pkgs = boxPkgs;
-        specialArgs = { inherit inputs; };
+        specialArgs.inputs = hostInputs.box;
 
         modules = [
           ./hosts/nixos/default.nix
           sops-nix.nixosModules.sops
           # Pass inputs to Home Manager in NixOS as well
           (_: {
-            home-manager.extraSpecialArgs = { inherit inputs; };
+            home-manager.extraSpecialArgs.inputs = hostInputs.box;
           })
         ];
       };

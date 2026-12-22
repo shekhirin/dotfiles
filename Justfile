@@ -61,7 +61,7 @@ check *ARGS:
 
 # A name is a flake input, or the <name>-src or <name>-flake one (`just update boxctl`).
 # Flags are passed to switch.
-# Update all flake inputs, or the named ones, and switch current machine
+# Update this machine's default inputs or the named ones, then switch
 update *ARGS:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -90,5 +90,10 @@ update *ARGS:
         fi
         update+=("$found")
     done
-    "$nix" flake update ${update[@]+"${update[@]}"}
+    if [ ${#update[@]} -eq 0 ]; then
+        host=$(just detect)
+        defaults=$("$nix" eval --raw ".#updateInputs.${host##*:}" --apply 'builtins.concatStringsSep " "')
+        read -ra update <<< "$defaults"
+    fi
+    "$nix" flake update "${update[@]}"
     just switch ${switch[@]+"${switch[@]}"}
