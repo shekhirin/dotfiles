@@ -4,6 +4,8 @@
 
 Use `jj` (Jujutsu) instead of `git` for all VCS operations (commit, status, diff, etc.).
 
+Push directly to `main`. Do not open pull requests or push feature branches.
+
 ## Commit Messages
 
 Follow the [Conventional Commits](https://www.conventionalcommits.org/) specification. Each commit message must be structured as:
