@@ -14,6 +14,9 @@ _:
     # Orchestration
     ./k3s.nix
 
+    # Git
+    ./knot.nix
+
     # System
     ./envfs.nix
     ./openssh.nix

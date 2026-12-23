@@ -59,6 +59,10 @@
     # Not following nixpkgs, so its builds come from cache.numtide.com.
     iets.url = "github:numtide/iets";
 
+    # Tangled: the knot that serves git on the box, and the tangled CLI.
+    # Not following nixpkgs, so it builds against the nixpkgs Tangled tests with.
+    tangled.url = "git+https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is";
+
     asc = {
       url = "github:rorkai/App-Store-Connect-CLI";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -105,6 +109,7 @@
           iets
           llm-agents
           nanocode
+          tangled
           ;
       };
       darwinInputs = sharedInputs // {
