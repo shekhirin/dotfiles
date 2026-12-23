@@ -1,4 +1,4 @@
--- Terminal-first code reading: LSP navigation, pickers and PR diffs. Editing stays minimal.
+-- Terminal-first Rust code reading: LSP navigation, pickers and PR diffs. Editing stays minimal.
 
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
@@ -17,6 +17,19 @@ o.undofile = true
 o.splitright = true
 o.splitbelow = true
 o.updatetime = 250
+o.winborder = "rounded"
+-- Fold by syntax tree, everything open by default; zc/zM collapse to skim a file's shape.
+o.foldmethod = "expr"
+o.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+o.foldtext = ""
+o.foldlevel = 99
+o.foldlevelstart = 99
+
+vim.diagnostic.config({
+  severity_sort = true,
+  virtual_text = { current_line = true },
+  float = { source = true },
+})
 
 -- jj descriptions read like commit messages.
 vim.filetype.add({ extension = { jjdescription = "gitcommit" } })
@@ -35,29 +48,55 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+require("mini.icons").setup()
+MiniIcons.mock_nvim_web_devicons()
+
 require("gitsigns").setup({})
 require("diffview").setup({ enhanced_diff_hl = true })
 
 local fzf = require("fzf-lua")
 fzf.setup({ "default-title" })
+-- Every vim.ui.select goes through fzf.
+fzf.register_ui_select()
+
+-- Sticky header with the enclosing function/impl/module while scrolling through long bodies.
+require("treesitter-context").setup({ max_lines = 4, multiline_threshold = 1, trim_scope = "inner" })
+
+-- Symbol outline (LSP, falling back to tree-sitter).
+require("aerial").setup({
+  backends = { "lsp", "treesitter", "markdown" },
+  layout = { default_direction = "prefer_right", min_width = 30 },
+  show_guides = true,
+  filter_kind = false,
+})
+-- Clickable path › symbol breadcrumbs in the winbar; <leader>; walks them like a tree.
+require("dropbar").setup({})
+
+require("flash").setup({ modes = { search = { enabled = false }, char = { enabled = false } } })
+require("oil").setup({ view_options = { show_hidden = true }, keymaps = { ["q"] = "actions.close" } })
+require("which-key").setup({ preset = "helix", delay = 400 })
+require("nvim-treesitter-textobjects").setup({ select = { lookahead = true }, move = { set_jumps = true } })
+require("octo").setup({ picker = "fzf-lua", enable_builtin = true })
 
 ---------------------------------------------------------------------------------------------------
 -- LSP
 ---------------------------------------------------------------------------------------------------
 
-vim.lsp.config("rust_analyzer", {
-  cmd = { vim.g.rust_analyzer_bin or "rust-analyzer" },
-  settings = {
-    ["rust-analyzer"] = {
-      cargo = { targetDir = true, features = "all" },
-      check = { command = "clippy", extraArgs = { "--no-deps" }, features = "all" },
-      rustfmt = { extraArgs = { "+nightly" } },
-      workspace = { symbol = { search = { kind = "all_symbols" } } },
-    },
-  },
+-- Rust goes through rust-glancer. Diagnostics stay off (its default): cargo check would run build
+-- scripts and proc macros, and without it the server never executes project code.
+vim.lsp.config("rust_glancer", {
+  cmd = { vim.g.rust_glancer_bin or "rust-glancer", "lsp" },
+  init_options = { cargo = { allFeatures = true } },
 })
 
-vim.lsp.enable({ "rust_analyzer", "nixd" })
+-- Cargo.toml: versions, features and docs through an in-process LSP (hover, code actions).
+require("crates").setup({ lsp = { enabled = true, actions = true, hover = true, completion = true } })
+
+vim.lsp.config("lua_ls", {
+  settings = { Lua = { workspace = { library = vim.api.nvim_get_runtime_file("lua", true) } } },
+})
+
+vim.lsp.enable({ "rust_glancer", "nixd", "gopls", "vtsls", "basedpyright", "lua_ls", "taplo", "bashls" })
 
 ---------------------------------------------------------------------------------------------------
 -- Navigation
@@ -80,6 +119,29 @@ vim.api.nvim_create_autocmd("LspAttach", {
     buf_map("<leader>s", fzf.lsp_document_symbols, "Document symbols")
     buf_map("<leader>S", fzf.lsp_live_workspace_symbols, "Workspace symbols")
     buf_map("<leader>a", fzf.lsp_code_actions, "Code actions")
+    buf_map("<leader>ci", fzf.lsp_incoming_calls, "Incoming calls")
+    buf_map("<leader>co", fzf.lsp_outgoing_calls, "Outgoing calls")
+    buf_map("<leader>cf", fzf.lsp_finder, "All LSP locations")
+
+    local client = vim.lsp.get_client_by_id(args.data.client_id)
+    if client and client.name == "rust_glancer" then
+      vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
+    end
+
+    -- Highlight other uses of the symbol under the cursor.
+    if client and client:supports_method("textDocument/documentHighlight") then
+      local group = vim.api.nvim_create_augroup("lsp_highlight_" .. args.buf, { clear = true })
+      vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
+        group = group,
+        buffer = args.buf,
+        callback = vim.lsp.buf.document_highlight,
+      })
+      vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI", "BufLeave" }, {
+        group = group,
+        buffer = args.buf,
+        callback = vim.lsp.buf.clear_references,
+      })
+    end
     buf_map("<leader>h", function()
       vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = args.buf }), { bufnr = args.buf })
     end, "Toggle inlay hints")
@@ -92,6 +154,45 @@ map("<leader>*", fzf.grep_cword, "Grep word under cursor")
 map("<leader>b", fzf.buffers, "Buffers")
 map("<leader>d", fzf.diagnostics_document, "Diagnostics")
 map("<leader><leader>", fzf.resume, "Resume last picker")
+map("<leader>o", "<cmd>AerialToggle<cr>", "Symbol outline")
+map("<leader>O", "<cmd>AerialNavToggle<cr>", "Symbol navigator")
+map("<leader>;", function() require("dropbar.api").pick() end, "Pick breadcrumb")
+map("<leader>j", fzf.jumps, "Jumplist")
+map("<leader>r", fzf.oldfiles, "Recent files")
+map("-", "<cmd>Oil<cr>", "Parent directory")
+map("[x", function() require("treesitter-context").go_to_context(vim.v.count1) end, "Jump to context")
+vim.keymap.set({ "n", "x", "o" }, "s", function() require("flash").jump() end, { desc = "Flash jump" })
+vim.keymap.set({ "n", "x", "o" }, "S", function() require("flash").treesitter() end, { desc = "Flash tree-sitter select" })
+
+-- Tree-sitter motions: ]m/[m between functions, ]]/[[ between types; ; and , repeat them.
+local ts_move = require("nvim-treesitter-textobjects.move")
+local ts_select = require("nvim-treesitter-textobjects.select")
+local ts_repeat = require("nvim-treesitter-textobjects.repeatable_move")
+for lhs, spec in pairs({
+  ["]m"] = { "goto_next_start", "@function.outer", "Next function" },
+  ["[m"] = { "goto_previous_start", "@function.outer", "Previous function" },
+  ["]M"] = { "goto_next_end", "@function.outer", "Next function end" },
+  ["[M"] = { "goto_previous_end", "@function.outer", "Previous function end" },
+  ["]]"] = { "goto_next_start", "@class.outer", "Next type" },
+  ["[["] = { "goto_previous_start", "@class.outer", "Previous type" },
+  ["]a"] = { "goto_next_start", "@parameter.inner", "Next argument" },
+  ["[a"] = { "goto_previous_start", "@parameter.inner", "Previous argument" },
+}) do
+  vim.keymap.set({ "n", "x", "o" }, lhs, function()
+    ts_move[spec[1]](spec[2], "textobjects")
+  end, { desc = spec[3] })
+end
+for lhs, query in pairs({ af = "@function.outer", ["if"] = "@function.inner", ac = "@class.outer", ic = "@class.inner", aa = "@parameter.outer", ia = "@parameter.inner" }) do
+  vim.keymap.set({ "x", "o" }, lhs, function()
+    ts_select.select_textobject(query, "textobjects")
+  end, { desc = query })
+end
+vim.keymap.set({ "n", "x", "o" }, ";", ts_repeat.repeat_last_move_next)
+vim.keymap.set({ "n", "x", "o" }, ",", ts_repeat.repeat_last_move_previous)
+vim.keymap.set({ "n", "x", "o" }, "f", ts_repeat.builtin_f_expr, { expr = true })
+vim.keymap.set({ "n", "x", "o" }, "F", ts_repeat.builtin_F_expr, { expr = true })
+vim.keymap.set({ "n", "x", "o" }, "t", ts_repeat.builtin_t_expr, { expr = true })
+vim.keymap.set({ "n", "x", "o" }, "T", ts_repeat.builtin_T_expr, { expr = true })
 
 ---------------------------------------------------------------------------------------------------
 -- PR review: diff the working copy against its base, then navigate with LSP inside the diff.
@@ -120,3 +221,5 @@ map("<leader>gh", "<cmd>DiffviewFileHistory %<cr>", "File history")
 map("]h", function() require("gitsigns").nav_hunk("next") end, "Next hunk")
 map("[h", function() require("gitsigns").nav_hunk("prev") end, "Previous hunk")
 map("<leader>gb", function() require("gitsigns").blame_line({ full = true }) end, "Blame line")
+map("<leader>gp", "<cmd>Octo pr list<cr>", "GitHub PRs")
+map("<leader>gP", "<cmd>Octo review<cr>", "Review the checked-out PR")
