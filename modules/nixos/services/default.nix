@@ -16,6 +16,7 @@ _:
 
     # Git
     ./knot.nix
+    ./spindle.nix
 
     # System
     ./envfs.nix
